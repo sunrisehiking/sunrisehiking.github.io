@@ -1,0 +1,74 @@
+# Pages CMS (https://pagescms.org): the editing forms for this site.
+# Each "content" entry is a menu item; each field is a form field.
+media:
+  - name: media
+    label: Photos and videos
+    input: assets/media
+    output: /media
+    extensions: [jpg, jpeg, png, webp, heic, mp4, mov, m4v]
+    rename: safe
+
+content:
+  - name: albums
+    label: Albums
+    type: collection
+    path: content/albums
+    filename: "{primary}-{fields.date}.md"
+    exclude: [_index.md]
+    view:
+      fields: [title, date, draft]
+      primary: title
+      sort: [date, title]
+      default: { sort: date, order: desc }
+    fields:
+      - { name: title, label: Title, type: string, required: true, description: "The mountain, e.g. Castle Peak" }
+      - { name: date, label: Date of the climb, type: date, required: true }
+      - { name: elevation, label: Elevation in feet (optional), type: number }
+      - name: media
+        label: Photos and videos
+        type: image
+        description: "Drag and drop as many as you like, photos and videos together. Each file must be under 20 MB; put longer videos on YouTube and add the link below. A video shows a blank picture here but works on the site."
+        options: { media: media, multiple: true, unique: true, extensions: [jpg, jpeg, png, webp, heic, mp4, mov, m4v] }
+      - { name: youtube, label: YouTube links (optional), type: string, list: true, description: "Paste the link of a video or a Short. These show first." }
+      - { name: keep_order, label: Keep my order, type: boolean, description: "Off: sorted by the time each was taken. On: the order you arranged above." }
+      - name: cover
+        label: Cover photo (optional)
+        type: image
+        description: "Leave empty to use the first photo."
+        options: { media: media, extensions: [jpg, jpeg, png, webp, heic] }
+      - { name: note, label: Note under the title (optional), type: text }
+      - { name: draft, label: Hide from site, type: boolean, description: "Takes the album off the site. Nothing is deleted." }
+
+  - name: pages
+    label: Pages
+    type: collection
+    path: content/pages
+    filename: "{primary}.md"
+    exclude: [_index.md]
+    view:
+      fields: [title, weight, draft]
+      primary: title
+      sort: [weight, title]
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: body, label: Text, type: rich-text, options: { media: media } }
+      - name: media
+        label: Photos and videos (optional)
+        type: image
+        description: "Drag and drop. They show as a gallery under the text. Each file must be under 20 MB."
+        options: { media: media, multiple: true, unique: true, extensions: [jpg, jpeg, png, webp, heic, mp4, mov, m4v] }
+      - { name: youtube, label: YouTube links (optional), type: string, list: true }
+      - { name: keep_order, label: Keep my order, type: boolean, description: "Off: sorted by the time each was taken. On: the order you arranged above." }
+      - { name: weight, label: Position in the menu (optional), type: number, description: "1 shows first." }
+      - { name: draft, label: Hide from site, type: boolean }
+
+  - name: home
+    label: Home page
+    type: file
+    path: content/_index.md
+    fields:
+      - { name: title, label: Site name, type: string, required: true }
+      - { name: tagline, label: Line under the name, type: text }
+      - { name: button_label, label: Button text, type: string }
+      - { name: button_link, label: Button link, type: string }
+      - { name: description, label: Description for Google, type: text }

@@ -1,0 +1,12 @@
+{{- /* An album's cover: the one picked, else its first photo, else anything. */ -}}
+{{- $out := false -}}
+{{- with .Params.cover -}}
+  {{- $index := dict -}}
+  {{- with resources.Get "generated/index.json" }}{{ $index = . | transform.Unmarshal }}{{ end -}}
+  {{- $out = partial "photo.html" (dict "rel" (strings.TrimPrefix "media/" (strings.TrimPrefix "/" (string .))) "index" $index) -}}
+{{- end -}}
+{{- if not $out -}}
+  {{- $items := partialCached "media.html" . .RelPermalink -}}
+  {{- with where $items "type" "photo" }}{{ $out = index . 0 }}{{ else }}{{ with $items }}{{ $out = index . 0 }}{{ end }}{{ end -}}
+{{- end -}}
+{{- return $out -}}

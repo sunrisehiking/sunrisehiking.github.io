@@ -1,0 +1,10 @@
+{{- $title := .title -}}
+{{- with .items -}}
+<div class="masonry tiles">
+{{- range $n, $i := . -}}
+<a class="tile{{ if ne $i.type "photo" }} is-video{{ end }}{{ if eq $i.type "youtube" }} is-youtube{{ end }}" href="#{{ add $n 1 }}" data-i="{{ $n }}" data-w="{{ $i.w }}" data-h="{{ $i.h }}"{{ if eq $i.type "youtube" }} style="aspect-ratio:{{ $i.w }}/{{ $i.h }}"{{ end }}><img src="{{ $i.s }}" alt="{{ $title }}, {{ if eq $i.type "photo" }}photo{{ else }}video{{ end }} {{ add $n 1 }}" loading="lazy" width="{{ $i.w }}" height="{{ $i.h }}">
+{{- if eq $i.type "video" }}<span class="badge">{{ div $i.duration 60 }}:{{ printf "%02d" (mod $i.duration 60) }}</span>{{ else if eq $i.type "youtube" }}<span class="badge">YouTube</span>{{ end }}</a>
+{{- end -}}
+</div>
+<script id="album-data" type="application/json">{{ dict "items" . | jsonify | safeJS }}</script>
+{{- end -}}

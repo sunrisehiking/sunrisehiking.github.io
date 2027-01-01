@@ -1,0 +1,19 @@
+baseURL = "https://sunrisehiking.github.io/"
+title = "Sunrise Hiking"
+locale = "en-us"
+disableKinds = ["taxonomy", "term", "RSS"]
+enableRobotsTXT = true
+buildFuture = true          # dates only label albums; they never hide one
+timeout = "600s"            # the first build resizes every photo
+
+[params]
+description = "Sunrise climbs: photos and videos from the summit."
+
+[permalinks.page]
+pages = "/:contentbasename/"
+
+[markup.goldmark.renderer]
+unsafe = true
+
+[imaging]
+resampleFilter = "lanczos"

@@ -1,0 +1,11 @@
+{{- $dest := .Destination | string -}}
+{{- $item := false -}}
+{{- if not (hasPrefix $dest "http") -}}
+  {{- $index := dict -}}
+  {{- with resources.Get "generated/index.json" }}{{ $index = . | transform.Unmarshal }}{{ end -}}
+  {{- $item = partial "photo.html" (dict "rel" (strings.TrimPrefix "media/" (strings.TrimPrefix "/" (urls.PathUnescape $dest))) "index" $index) -}}
+{{- end -}}
+{{- with $item -}}
+  {{- if eq .type "video" }}<video src="{{ .video }}" poster="{{ .l }}" controls playsinline></video>
+  {{- else }}<img src="{{ .l }}" alt="{{ $.PlainText }}" loading="lazy">{{ end -}}
+{{- else -}}<img src="{{ $dest | safeURL }}" alt="{{ .PlainText }}" loading="lazy">{{- end -}}

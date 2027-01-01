@@ -1,0 +1,8 @@
+{{ define "main" }}
+<nav class="top"><a class="home" href="{{ "/" | relURL }}">{{ partial "wordmark.html" (dict "kind" "line") }}</a></nav>
+<header class="album-head"><h1>{{ .Title }}</h1></header>
+<main>
+  <article class="text">{{ .Content }}</article>
+  {{ partial "gallery.html" (dict "items" (partialCached "media.html" . .RelPermalink) "title" .Title) }}
+</main>
+{{ end }}

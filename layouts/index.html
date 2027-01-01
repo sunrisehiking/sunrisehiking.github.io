@@ -1,0 +1,28 @@
+{{ define "main" }}
+{{- $albums := partial "albums.html" . -}}
+{{- $pool := slice -}}{{- $hero := slice -}}
+{{- range $albums -}}
+  {{- $photos := where (partialCached "media.html" . .RelPermalink) "type" "photo" -}}
+  {{- $step := math.Max 1 (div (len $photos) 15) | int -}}
+  {{- $picks := slice -}}
+  {{- range $n, $i := $photos }}{{ if and (eq (mod $n $step) 0) (lt (len $picks) 15) }}{{ $picks = $picks | append (dict "s" $i.s "w" $i.w "h" $i.h) }}{{ end }}{{ end -}}
+  {{- with $picks }}{{ $pool = $pool | append (jsonify .) }}{{ $hero = $hero | append . }}{{ end -}}
+{{- end -}}
+<header class="hero">
+  <div class="hero-collage masonry" aria-hidden="true">{{ range first 12 $hero }}<span data-w="{{ .w }}" data-h="{{ .h }}"><img src="{{ .s }}" alt="" width="{{ .w }}" height="{{ .h }}"></span>{{ end }}</div>
+  <script id="hero-pool" type="application/json">{{ printf "[%s]" (delimit $pool ",") | safeJS }}</script>
+  <div class="hero-title"><h1>{{ partial "wordmark.html" (dict "kind" "stacked") }}</h1>
+  {{- with .Params.tagline }}<p class="message">{{ . }}</p>{{ end }}
+  {{- with .Params.button_link }}<a class="hero-btn" href="{{ . }}" target="_blank" rel="noopener">{{ $.Params.button_label | default "Watch" }}</a>{{ end }}</div>
+</header>
+<main class="albums">
+  <div class="masonry cards">
+  {{- range $albums -}}
+    {{- $a := . -}}
+    {{- with partial "cover.html" . -}}
+    <a class="card" href="{{ $a.RelPermalink }}" data-w="{{ .w }}" data-h="{{ .h }}"><img src="{{ .s }}" alt="{{ $a.Title }}" loading="lazy" width="{{ .w }}" height="{{ .h }}"><span class="card-text"><span class="card-title">{{ $a.Title }}</span><span class="card-meta">{{ partial "meta.html" (dict "page" $a) }}</span></span></a>
+    {{- end -}}
+  {{- end -}}
+  </div>
+</main>
+{{ end }}

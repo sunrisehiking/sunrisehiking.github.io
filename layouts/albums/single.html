@@ -1,0 +1,11 @@
+{{ define "main" }}
+{{- $items := partialCached "media.html" . .RelPermalink -}}
+<nav class="top"><a class="home" href="{{ "/" | relURL }}">{{ partial "wordmark.html" (dict "kind" "line") }}</a></nav>
+<header class="album-head">
+  <h1>{{ .Title }}</h1>
+  <p class="meta">{{ partial "meta.html" (dict "page" . "items" $items) }}</p>
+  {{ if $items }}<button class="slideshow-btn" type="button">Play slideshow</button>{{ end }}
+  {{ with .Params.note }}<p class="note">{{ . }}</p>{{ end }}
+</header>
+<main>{{ partial "gallery.html" (dict "items" $items "title" .Title) }}</main>
+{{ end }}

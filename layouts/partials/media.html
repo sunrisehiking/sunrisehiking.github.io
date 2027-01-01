@@ -1,0 +1,27 @@
+{{- /* A page's photos, videos and YouTube links as one list, ready for the
+       gallery: {type, s, l, w, h, video, duration, yt, t}. Returns a slice. */ -}}
+{{- $index := dict -}}
+{{- with resources.Get "generated/index.json" }}{{ $index = . | transform.Unmarshal }}{{ end -}}
+{{- $yt := slice -}}
+{{- range .Params.youtube -}}
+  {{- $m := findRESubmatch `(?:v=|youtu\.be/|shorts/|embed/|live/)([A-Za-z0-9_-]{11})` (string .) 1 -}}
+  {{- with $m -}}
+    {{- $id := index (index . 0) 1 -}}
+    {{- $tall := in (string (index (index . 0) 0)) "shorts/" -}}
+    {{- $yt = $yt | append (dict "type" "youtube" "yt" $id "s" (printf "https://i.ytimg.com/vi/%s/hqdefault.jpg" $id) "l" "" "w" (cond $tall 9 16) "h" (cond $tall 16 9) "t" "") -}}
+  {{- end -}}
+{{- end -}}
+{{- $items := slice -}}
+{{- $undated := false -}}
+{{- $list := .Params.media | default slice -}}
+{{- if not (reflect.IsSlice $list) }}{{ $list = slice $list }}{{ end -}}
+{{- range $list -}}
+  {{- $rel := strings.TrimPrefix "media/" (strings.TrimPrefix "/" (string .)) -}}
+  {{- with partial "photo.html" (dict "rel" $rel "index" $index) -}}
+    {{- $items = $items | append . -}}
+    {{- if not .t }}{{ $undated = true }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- /* By time taken, unless asked not to or any file has lost its time. */ -}}
+{{- if and $items (not .Params.keep_order) (not $undated) }}{{ $items = sort $items "t" }}{{ end -}}
+{{- return ($yt | append $items) -}}

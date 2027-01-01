@@ -1,0 +1,10 @@
+<button class="menu-btn" aria-label="Menu" aria-controls="drawer" aria-expanded="false"><span>Menu</span></button>
+<div class="drawer-shade" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Menu" aria-hidden="true">
+  <button class="drawer-close" aria-label="Close">&times;</button>
+  <a class="drawer-home" href="{{ "/" | relURL }}">{{ partial "wordmark.html" (dict "kind" "line") }}</a>
+  <nav>
+  {{- with (where site.RegularPages "Section" "pages").ByWeight }}<ul class="drawer-pages">{{ range . }}<li><a href="{{ .RelPermalink }}"><span>{{ .Title }}</span></a></li>{{ end }}</ul>{{ end -}}
+  {{- range (partial "albums.html" .).GroupByDate "2006" }}<h3>{{ .Key }}</h3><ul>{{ range .Pages }}<li><a href="{{ .RelPermalink }}"><span>{{ .Title }}</span><small>{{ .Date.Format "January 2" }}</small></a></li>{{ end }}</ul>{{ end -}}
+  </nav>
+</aside>

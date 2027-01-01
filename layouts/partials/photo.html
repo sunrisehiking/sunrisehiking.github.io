@@ -1,0 +1,30 @@
+{{- /* One file from assets/media as a gallery item, or false if it is missing. */ -}}
+{{- $out := false -}}
+{{- $ready := index .index .rel -}}
+{{- $src := false -}}
+{{- if $ready -}}
+  {{- $src = resources.Get $ready.still -}}
+{{- else if not (in (slice "mov" "mp4" "m4v" "heic" "heif") (lower (strings.TrimPrefix "." (path.Ext .rel)))) -}}
+  {{- $src = resources.Get (printf "media/%s" .rel) -}}
+{{- end -}}
+{{- if $src -}}
+  {{- $up := $src.Filter images.AutoOrient -}}
+  {{- $s := $up -}}{{- $l := $up -}}
+  {{- if gt $up.Width 800 }}{{ $s = $up.Resize "800x jpg q78" }}{{ else }}{{ $s = $up.Resize (printf "%dx jpg q82" $up.Width) }}{{ end -}}
+  {{- if gt $up.Width $up.Height -}}
+    {{- $l = $up.Resize (printf "%dx jpg q82" (math.Min 2000 $up.Width | int)) -}}
+  {{- else -}}
+    {{- $l = $up.Resize (printf "x%d jpg q82" (math.Min 2000 $up.Height | int)) -}}
+  {{- end -}}
+  {{- $t := "" -}}
+  {{- if $ready }}{{ $t = $ready.date }}{{ else -}}
+    {{- with $src.Meta }}{{ with .Date }}{{ if not .IsZero }}{{ $t = .Format "2006-01-02T15:04:05" }}{{ end }}{{ end }}{{ end -}}
+  {{- end -}}
+  {{- $out = dict "type" "photo" "s" $s.RelPermalink "l" $l.RelPermalink "abs" $l.Permalink "w" $s.Width "h" $s.Height "t" $t -}}
+  {{- if and $ready (eq $ready.type "video") -}}
+    {{- $out = merge $out (dict "type" "video" "video" (resources.Get $ready.video).RelPermalink "duration" (int $ready.duration)) -}}
+  {{- end -}}
+{{- else -}}
+  {{- warnf "Photo or video not found, left out: %s" .rel -}}
+{{- end -}}
+{{- return $out -}}

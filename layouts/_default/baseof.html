@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+{{- $title := cond .IsHome .Title (printf "%s · %s" .Title site.Home.Title) }}
+{{- $desc := .Params.note | default .Params.description | default (and (eq .Section "albums") (printf "%s, %s." .Title (partial "meta.html" (dict "page" .)))) | default .Summary | default site.Home.Params.description | default site.Params.description | plainify }}
+<title>{{ $title }}</title>
+<meta name="description" content="{{ $desc }}">
+<meta property="og:title" content="{{ $title }}">
+<meta property="og:description" content="{{ $desc }}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:site_name" content="{{ site.Home.Title }}">
+<meta name="twitter:card" content="summary_large_image">
+{{- $c := false }}{{ if .IsHome }}{{ range first 1 (partial "albums.html" .) }}{{ $c = partial "cover.html" . }}{{ end }}{{ else if .IsPage }}{{ $c = partial "cover.html" . }}{{ end }}
+{{- with $c }}
+<meta property="og:image" content="{{ .abs | default .s }}">
+{{- end }}
+<link rel="canonical" href="{{ .Permalink }}">
+<link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+{{- with resources.Get "style.css" | fingerprint }}
+<link rel="stylesheet" href="{{ .RelPermalink }}">
+{{- end }}
+</head>
+<body>
+{{ partial "drawer.html" . }}
+{{ block "main" . }}{{ end }}
+{{- with resources.Get "app.js" | fingerprint }}
+<script src="{{ .RelPermalink }}"></script>
+{{- end }}
+</body>
+</html>

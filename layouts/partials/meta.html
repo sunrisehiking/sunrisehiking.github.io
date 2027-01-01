@@ -1,0 +1,11 @@
+{{- /* "9,098 ft · February 12, 2022", plus counts when asked. */ -}}
+{{- $p := .page -}}
+{{- $x := slice -}}
+{{- with $p.Params.elevation }}{{ $x = $x | append (printf "%s ft" (lang.FormatNumber 0 .)) }}{{ end -}}
+{{- if not $p.Date.IsZero }}{{ $x = $x | append ($p.Date.Format "January 2, 2006") }}{{ end -}}
+{{- with .items -}}
+  {{- $n := len (where . "type" "photo") -}}{{- $v := sub (len .) $n -}}
+  {{- if $n }}{{ $x = $x | append (printf "%d %s" $n (cond (eq $n 1) "photo" "photos")) }}{{ end -}}
+  {{- if $v }}{{ $x = $x | append (printf "%d %s" $v (cond (eq $v 1) "video" "videos")) }}{{ end -}}
+{{- end -}}
+{{- return (delimit $x " · ") -}}
